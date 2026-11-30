@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Churn KPI Dashboard</title>
+<style>
+:root{--ink:#1f2430;--mute:#4b5563;--bg:#f4f5fa;--card:#fff;--line:#d9dce6;--accent:#0072B2;--churn:#D55E00}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.6rem;margin:8px 0}
+h2{font-size:1.1rem;margin:0 0 4px}
+p{margin:4px 0}
+.mute{color:var(--mute);font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:2px}
+select,button{width:100%;padding:9px;font:inherit;border:1px solid #8a90a3;border-radius:8px;background:#fff;color:var(--ink)}
+button{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid #000;outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:12px;padding:12px}
+.kpi.risk{border-top-color:var(--churn)}
+.kpi .v{font-size:1.7rem;font-weight:700}
+.kpi .n{font-weight:600;font-size:.9rem}
+.kpi .d{color:var(--mute);font-size:.82rem}
+.chart{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.chart{grid-template-columns:3fr 2fr}}
+.insight{background:#eef5fb;border-left:4px solid var(--accent);padding:10px 12px;border-radius:6px;font-size:.95rem;align-self:start}
+svg{width:100%;height:auto;display:block}
+svg .lbl{font-size:13px;fill:#1f2430;font-weight:600}
+svg .val{font-size:13px;fill:#1f2430}
+ul{padding-left:20px;margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Customer Churn KPI Dashboard</h1>
+<p class="mute">Business KPI Dashboard (Data Analytics, Task 2). A fictional subscription business: 15 customers, one row each. Use the filters to see how churn, retention, revenue risk and tenure change by customer segment.</p>
+
+<section class="card" aria-label="Filters">
+<div class="filters">
+<div><label for="fc">Contract type</label><select id="fc"></select></div>
+<div><label for="ft">Tenure</label><select id="ft"></select></div>
+<div><label for="fp">Payment method</label><select id="fp"></select></div>
+<div><button id="reset" type="button">Reset filters</button></div>
+</div>
+</section>
+
+<section aria-label="Key metrics" aria-live="polite"><div class="kpis" id="kpis"></div></section>
+
+<section class="card"><h2>Churn rate by contract type</h2><div class="chart"><div id="c1"></div><div class="insight" id="i1"></div></div></section>
+<section class="card"><h2>Churn rate by tenure</h2><div class="chart"><div id="c2"></div><div class="insight" id="i2"></div></div></section>
+<section class="card"><h2>Churn rate by payment method</h2><div class="chart"><div id="c3"></div><div class="insight" id="i3"></div></div></section>
+<section class="card"><h2>Churn rate by support tickets (previous 90 days)</h2><div class="chart"><div id="c4"></div><div class="insight" id="i4"></div></div></section>
+
+<section class="card">
+<h2>How to read this</h2>
+<p class="mute">Each bar shows the share of customers in that group who churned (grey track = 100%). Numbers are written on every bar, so colour is never the only signal. Bars use colour-blind-safe orange and blue.</p>
+<h2 style="margin-top:12px">KPI definitions</h2>
+<ul class="mute">
+<li><b>Churn rate</b> = churned customers ÷ customers in view.</li>
+<li><b>Retention rate</b> = 100% − churn rate (customers who stayed).</li>
+<li><b>Revenue at risk</b> = monthly charges of churned customers (monthly revenue lost), also shown as a share of all monthly revenue in view. Amounts are in INR as per the data guide.</li>
+<li><b>Tenure KPIs</b> = average completed months since signup, for all, churned and retained customers.</li>
+</ul>
+<h2 style="margin-top:12px">Takeaway (all customers)</h2>
+<p>All 7 Month-to-Month customers churned, compared with 0 of 8 on One Year or Two Year contracts. All 5 customers with 4 or more support tickets also churned. A fictional team should contact Month-to-Month customers first, starting with those with many tickets.</p>
+<p class="mute"><b>Limits:</b> only 15 customers, so percentages move a lot with one customer. These are descriptive patterns, not proof that contract type or tickets cause churn, and the two groups overlap.</p>
+</section>
+</main>
+<script>
+const DATA = [{"id": "CUST-1001", "tenure": 12, "charge": 49.99, "tickets": 3, "contract": "Month-to-Month", "payment": "Credit Card", "churn": true}, {"id": "CUST-1002", "tenure": 24, "charge": 79.99, "tickets": 1, "contract": "One Year", "payment": "Bank Transfer", "churn": false}, {"id": "CUST-1003", "tenure": 6, "charge": 49.99, "tickets": 5, "contract": "Month-to-Month", "payment": "UPI", "churn": true}, {"id": "CUST-1004", "tenure": 36, "charge": 149.99, "tickets": 0, "contract": "Two Year", "payment": "Credit Card", "churn": false}, {"id": "CUST-1005", "tenure": 8, "charge": 79.99, "tickets": 4, "contract": "Month-to-Month", "payment": "Debit Card", "churn": true}, {"id": "CUST-1006", "tenure": 18, "charge": 49.99, "tickets": 2, "contract": "One Year", "payment": "UPI", "churn": false}, {"id": "CUST-1007", "tenure": 3, "charge": 49.99, "tickets": 6, "contract": "Month-to-Month", "payment": "Credit Card", "churn": true}, {"id": "CUST-1008", "tenure": 48, "charge": 149.99, "tickets": 1, "contract": "Two Year", "payment": "Bank Transfer", "churn": false}, {"id": "CUST-1009", "tenure": 15, "charge": 79.99, "tickets": 2, "contract": "One Year", "payment": "Credit Card", "churn": false}, {"id": "CUST-1010", "tenure": 4, "charge": 49.99, "tickets": 4, "contract": "Month-to-Month", "payment": "UPI", "churn": true}, {"id": "CUST-1011", "tenure": 30, "charge": 149.99, "tickets": 0, "contract": "Two Year", "payment": "Credit Card", "churn": false}, {"id": "CUST-1012", "tenure": 14, "charge": 79.99, "tickets": 3, "contract": "Month-to-Month", "payment": "Debit Card", "churn": true}, {"id": "CUST-1013", "tenure": 22, "charge": 49.99, "tickets": 1, "contract": "One Year", "payment": "Bank Transfer", "churn": false}, {"id": "CUST-1014", "tenure": 2, "charge": 49.99, "tickets": 5, "contract": "Month-to-Month", "payment": "UPI", "churn": true}, {"id": "CUST-1015", "tenure": 40, "charge": 149.99, "tickets": 1, "contract": "Two Year", "payment": "Credit Card", "churn": false}];
+const BANDS = [["0-12 months",0,12],["13-24 months",13,24],["25+ months",25,1e9]];
+const tBand = t => BANDS.find(b => t >= b[1] && t <= b[2])[0];
+const tickBand = t => t <= 1 ? "0-1 tickets" : t <= 3 ? "2-3 tickets" : "4+ tickets";
+const uniq = k => [...new Set(DATA.map(d => d[k]))].sort();
+const CONTRACTS = ["Month-to-Month","One Year","Two Year"].filter(c => uniq("contract").includes(c));
+const PAYMENTS = uniq("payment");
+const $ = id => document.getElementById(id);
+
+function fill(id, label, vals){
+  $(id).innerHTML = [`<option value="">All ${label}</option>`].concat(vals.map(v => `<option>${v}</option>`)).join("");
+}
+fill("fc","contracts",CONTRACTS); fill("ft","tenures",BANDS.map(b=>b[0])); fill("fp","payment methods",PAYMENTS);
+
+const pct = x => Math.round(x * 100) + "%";
+const money = x => "₹" + x.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const avg = a => a.length ? a.reduce((s,x)=>s+x,0)/a.length : null;
+const fmt = x => x === null ? "n/a" : x.toFixed(1);
+
+function groups(rows, keyFn, order){
+  return order.map(l => { const g = rows.filter(r => keyFn(r) === l); return {label:l, n:g.length, c:g.filter(r=>r.churn).length}; });
+}
+
+function bars(id, gs, name){
+  const W = 420, rowH = 46, H = gs.length * rowH + 4, tw = W - 120;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${name}: ` +
+    gs.map(g => g.n ? `${g.label} ${pct(g.c/g.n)} (${g.c} of ${g.n})` : `${g.label} no customers`).join("; ") + `">`;
+  gs.forEach((g,i) => {
+    const y = i * rowH + 4, r = g.n ? g.c / g.n : 0;
+    s += `<text class="lbl" x="0" y="${y+13}">${g.label} (${g.n} customers)</text>`;
+    s += `<rect x="0" y="${y+20}" width="${tw}" height="18" rx="4" fill="#E5E7EB"/>`;
+    s += `<rect x="0" y="${y+20}" width="${tw*r}" height="18" rx="4" fill="#D55E00"/>`;
+    s += `<text class="val" x="${tw+8}" y="${y+34}">${g.n ? pct(r) + " (" + g.c + " of " + g.n + ")" : "no data"}</text>`;
+  });
+  $(id).innerHTML = s + "</svg>";
+}
+
+function insight(id, gs, what){
+  const g = gs.filter(x => x.n > 0);
+  if (!g.length) { $(id).innerHTML = "<b>Insight:</b> no customers match these filters."; return; }
+  const rate = x => x.c / x.n;
+  const hi = g.reduce((a,b) => rate(b) > rate(a) ? b : a), lo = g.reduce((a,b) => rate(b) < rate(a) ? b : a);
+  let t = `<b>Insight:</b> `;
+  if (g.length === 1) t += `only ${hi.label} ${what} in view: ${pct(rate(hi))} churned (${hi.c} of ${hi.n}).`;
+  else if (rate(hi) === rate(lo)) t += `churn is the same (${pct(rate(hi))}) across the groups shown.`;
+  else t += `highest churn is ${hi.label} at ${pct(rate(hi))} (${hi.c} of ${hi.n}); lowest is ${lo.label} at ${pct(rate(lo))} (${lo.c} of ${lo.n}).`;
+  $(id).innerHTML = t + (g.some(x => x.n < 5) ? " Some groups are very small, so read with care." : "");
+}
+
+function render(){
+  const fc = $("fc").value, ft = $("ft").value, fp = $("fp").value;
+  const rows = DATA.filter(d => (!fc || d.contract === fc) && (!ft || tBand(d.tenure) === ft) && (!fp || d.payment === fp));
+  const n = rows.length, ch = rows.filter(r => r.churn), st = rows.filter(r => !r.churn);
+  const rev = rows.reduce((s,r) => s + r.charge, 0), risk = ch.reduce((s,r) => s + r.charge, 0);
+  const k = (cls,name,val,desc) => `<div class="kpi ${cls}"><div class="n">${name}</div><div class="v">${val}</div><div class="d">${desc}</div></div>`;
+  $("kpis").innerHTML =
+    k("","Customers",n,"in current filters") +
+    k("risk","Churn rate", n ? pct(ch.length/n) : "n/a", `${ch.length} of ${n} churned`) +
+    k("","Retention rate", n ? pct(st.length/n) : "n/a", `${st.length} of ${n} stayed`) +
+    k("risk","Revenue at risk", money(risk), rev ? `monthly; ${pct(risk/rev)} of ${money(rev)}` : "monthly") +
+    k("","Avg tenure", (n ? fmt(avg(rows.map(r=>r.tenure))) + " mo" : "n/a"), `churned ${fmt(avg(ch.map(r=>r.tenure)))} | retained ${fmt(avg(st.map(r=>r.tenure)))}`);
+  const g1 = groups(rows, r => r.contract, CONTRACTS), g2 = groups(rows, r => tBand(r.tenure), BANDS.map(b=>b[0])),
+        g3 = groups(rows, r => r.payment, PAYMENTS), g4 = groups(rows, r => tickBand(r.tickets), ["0-1 tickets","2-3 tickets","4+ tickets"]);
+  bars("c1", g1, "Churn rate by contract type"); insight("i1", g1, "contract");
+  bars("c2", g2, "Churn rate by tenure"); insight("i2", g2, "tenure band");
+  bars("c3", g3, "Churn rate by payment method"); insight("i3", g3, "payment method");
+  bars("c4", g4, "Churn rate by support tickets"); insight("i4", g4, "ticket group");
+}
+["fc","ft","fp"].forEach(id => $(id).addEventListener("change", render));
+$("reset").addEventListener("click", () => { ["fc","ft","fp"].forEach(id => $(id).value = ""); render(); });
+render();
+</script>
+</body>
+</html>
